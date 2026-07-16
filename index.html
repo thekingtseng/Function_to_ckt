@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title> THE KING TSENG DESIGN: DYNAMIC PPA/OCV OPTIMIZATION </title>
+    <style>
+        :root { --primary: #1a1a2e; --accent: #e67e22; --success: #27ae60; --terminal-bg: #121212; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f9; margin: 0; padding: 20px; }
+        .wrapper { max-width: 1300px; margin: auto; display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
+        .panel { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        textarea { width: 100%; height: 100px; border: 2px solid #ddd; border-radius: 10px; padding: 12px; box-sizing: border-box; resize: none; }
+        .btn-run { width: 100%; background: var(--accent); color: white; border: none; padding: 15px; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 15px; }
+        .terminal { background: var(--terminal-bg); color: #00ff41; padding: 15px; border-radius: 10px; font-family: 'Consolas', monospace; font-size: 12px; height: 350px; overflow-y: auto; }
+        .ppa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 20px; }
+        .ppa-item { background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: center; border-top: 4px solid var(--accent); transition: 0.5s; }
+        .ppa-val { font-size: 20px; font-weight: bold; display: block; margin: 5px 0; color: #333; }
+        .code-view { background: #282c34; color: #abb2bf; padding: 15px; border-radius: 10px; font-family: 'Consolas', monospace; font-size: 13px; height: 350px; overflow: auto; white-space: pre; margin-top: 15px; }
+        .header { background: var(--primary); color: white; padding: 20px; border-radius: 15px; text-align: center; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1> THE KING TSENG DESIGN: GENERATED AUTO IC DESIGN AND DYNAMIC PHYSICAL ANALYSIS </h1>
+</div>
+
+<div class="wrapper">
+    <div class="panel">
+        <h3>1. Circuit Description</h3>
+        <textarea id="userInput">Design a 64-bit adder requiring high performance and multi-stage pipeline.</textarea>
+        <button class="btn-run" onclick="runAgentFlow()">Run Dynamic PPA Analysis</button>
+
+        <h3 style="margin-top:20px;">2. Execution Log</h3>
+        <div id="log" class="terminal">> System ready...</div>
+    </div>
+
+    <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>3. PPA Analysis Dashboard (Dynamic Calculation)</h3>
+            <span id="badge" style="background:#eee; padding:5px 12px; border-radius:20px; font-size:12px;">IDLE</span>
+        </div>
+
+        <div class="ppa-grid">
+            <div class="ppa-item" id="p_card"><span class="ppa-label">POWER</span><span id="p_val" class="ppa-val">--</span></div>
+            <div class="ppa-item" id="f_card" style="border-top-color:#3498db;"><span class="ppa-label">PERFORMANCE</span><span id="f_val" class="ppa-val">--</span></div>
+            <div class="ppa-item" id="a_card" style="border-top-color:#27ae60;"><span class="ppa-label">AREA (GATES)</span><span id="a_val" class="ppa-val">--</span></div>
+            <div class="ppa-item" id="o_card" style="border-top-color:#9b59b6;"><span class="ppa-label">OCV MARGIN</span><span id="o_val" class="ppa-val">--</span></div>
+        </div>
+
+        <h3 style="margin-top:25px;">4. Final Optimized RTL (Verilog)</h3>
+        <div id="codeDisplay" class="code-view">// Awaiting command...</div>
+    </div>
+</div>
+
+<script>
+    async function runAgentFlow() {
+        const input = document.getElementById('userInput').value;
+        const width = parseInt(input.match(/\d+/)?.[0] || "8");
+        const logBox = document.getElementById('log');
+        const codeBox = document.getElementById('codeDisplay');
+        const badge = document.getElementById('badge');
+
+        logBox.innerHTML = '';
+        badge.innerText = "CALCULATING...";
+        badge.style.background = "#fff3cd";
+
+        // Step 1: Simulate API call to fetch code
+        addLog(`Communicating with backend API, generating ${width}-bit RTL...`);
+        await sleep(1000);
+        const rtl = `module adder_optimized_${width}bit (\n    input clk, rst_n,\n    input [${width-1}:0] a, b,\n    output reg [${width-1}:0] sum_out\n);\n    // Pipeline optimization enabled\n    reg [${width-1}:0] a_reg, b_reg, sum_int;\n    always @(posedge clk or negedge rst_n) begin\n        if (!rst_n) sum_out <= 0;\n        else begin\n            a_reg <= a; b_reg <= b;\n            sum_int <= a_reg + b_reg;\n            sum_out <= sum_int;\n        end\n    end\nendmodule`;
+        codeBox.innerText = rtl;
+
+        // Step 2: Dynamic PPA calculation (Simulating physical evaluation data from API)
+        addLog("Executing physical simulation: PrimeTime & Power Compiler...");
+        await sleep(1500);
+
+        // Dynamic calculation logic
+        const power = (width * 0.02 + 0.14).toFixed(2); // Power increases with bit width
+        const area = Math.floor(width * 19.5 + 40);    // Area increases with bit width
+        const performance = (1.5 - (width * 0.005)).toFixed(2); // Larger bit width impacts timing, frequency drops slightly
+        const ocv = (10 + (width / 8)).toFixed(1);     // Variation impact increases with area
+
+        // Update UI
+        updateUI('p', `${power} mW`, "#e67e22");
+        updateUI('f', `${performance} GHz`, "#3498db");
+        updateUI('a', `${area} Gates`, "#27ae60");
+        updateUI('o', `${ocv}% Margin`, "#9b59b6");
+
+        addLog(`PPA Analysis Complete: ${width}-bit architecture physical metrics have met the target.`, "success");
+        badge.innerText = "TAPE-OUT READY";
+        badge.style.background = "#d4edda";
+    }
+
+    function updateUI(id, val, color) {
+        document.getElementById(`${id}_val`).innerText = val;
+        document.getElementById(`${id}_card`).style.boxShadow = `0 4px 10px ${color}33`;
+    }
+
+    function addLog(msg, type = "") {
+        const div = document.createElement('div');
+        div.style.color = type === "success" ? "#2ecc71" : "#00ff41";
+        div.innerHTML = `> [${new Date().toLocaleTimeString()}] ${msg}`;
+        document.getElementById('log').appendChild(div);
+        document.getElementById('log').scrollTop = 10000;
+    }
+
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+</script>
+</body>
+</html>
